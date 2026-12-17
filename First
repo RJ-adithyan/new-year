@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1020" />
+  <title>New Year 2027 Gift Draw</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & MOBILE-FIRST RESET
+       ========================================================================= */
+    :root {
+      --bg-navy: #0B1020;
+      --bg-navy-soft: #131A31;
+      --bg-card: rgba(20, 27, 50, 0.88);
+      --bg-input: #0D1326;
+      --border-subtle: rgba(230, 184, 92, 0.22);
+      --border-strong: rgba(230, 184, 92, 0.5);
+      --gold: #E6B85C;
+      --gold-light: #F7D894;
+      --gold-dark: #B8892D;
+      --cream: #FAF5E8;
+      --cream-shade: #EDE3CC;
+      --ink: #1F1A14;
+      --ink-muted: #665947;
+      --text-main: #F8F5EC;
+      --text-muted: #A3ACC8;
+      --success: #34D399;
+      --whatsapp: #25D366;
+      --danger: #F87171;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 11px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-navy);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(230, 184, 92, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(79, 109, 245, 0.1) 0%, transparent 48%),
+        linear-gradient(180deg, #0B1020 0%, #10172D 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        16px
+        calc(36px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* =========================================================================
+       2. STARRY BACKGROUND & CONFETTI CANVAS
+       ========================================================================= */
+    #stars-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #FFF9E6;
+      opacity: 0.2;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.2); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* =========================================================================
+       3. CORE LAYOUT & SHARED UI
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-in {
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4px 4px 2px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(230, 184, 92, 0.13);
+      border: 1px solid rgba(230, 184, 92, 0.32);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FFFDF6;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Inputs — STRICTLY 16px to prevent iOS/Android auto-zoom */
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .field-label .hint {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input::placeholder {
+      color: rgba(163, 172, 200, 0.52);
+    }
+
+    .input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(230, 184, 92, 0.18);
+    }
+
+    .input.is-error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+    }
+
+    /* Buttons — STRICTLY min-height 46px & touch-action: manipulation */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, #D9A33D 100%);
+      color: #1A1305;
+      box-shadow: 0 8px 22px rgba(230, 184, 92, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-dashed {
+      width: 100%;
+      background: transparent;
+      border: 1.5px dashed rgba(230, 184, 92, 0.38);
+      color: var(--gold-light);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+    }
+
+    .btn-dashed:hover {
+      background: rgba(230, 184, 92, 0.08);
+    }
+
+    /* =========================================================================
+       4. SETUP VIEW
+       ========================================================================= */
+    .members-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-num {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(230, 184, 92, 0.15);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove {
+      width: 46px;
+      min-height: 46px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .btn-remove:not(:disabled):hover {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #FECACA;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* =========================================================================
+       5. SEALED CHITS DASHBOARD VIEW
+       ========================================================================= */
+    .baseurl-pill-wrap {
+      margin-bottom: 14px;
+    }
+
+    .baseurl-pill {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(230, 184, 92, 0.1);
+      border: 1px solid rgba(230, 184, 92, 0.3);
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .baseurl-pill span.url-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .baseurl-editor {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid rgba(230, 184, 92, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .baseurl-editor label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sealed-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .sealed-note strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .chits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .chit-row-card {
+      background: rgba(11, 16, 32, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .chit-row-card.is-sent {
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .chit-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .person-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(230, 184, 92, 0.16);
+      border: 1px solid rgba(230, 184, 92, 0.4);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .person-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sent-toggle {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .sent-toggle.sent {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--success);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      min-height: 46px;
+      padding: 10px 10px;
+      font-size: 13.5px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+    }
+
+    .btn-whatsapp {
+      background: rgba(37, 211, 102, 0.16);
+      border-color: rgba(37, 211, 102, 0.45);
+      color: #6EE7B7;
+    }
+
+    .btn-whatsapp:hover {
+      background: rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-copy {
+      background: rgba(230, 184, 92, 0.14);
+      border-color: rgba(230, 184, 92, 0.36);
+      color: var(--gold-light);
+    }
+
+    .btn-copy:hover {
+      background: rgba(230, 184, 92, 0.24);
+    }
+
+    .btn-share {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(129, 140, 248, 0.42);
+      color: #C7D2FE;
+    }
+
+    .btn-open-mine {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    .dashboard-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       6. RECIPIENT 3D PAPER-CHIT REVEAL VIEW
+       ========================================================================= */
+    .reveal-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      padding-top: 6px;
+    }
+
+    .chit-perspective {
+      width: 100%;
+      max-width: 370px;
+      perspective: 1100px;
+      margin: 2px auto;
+    }
+
+    .paper-chit {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transform-style: preserve-3d;
+    }
+
+    /* Inside Paper Sheet */
+    .paper-inside {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(237, 227, 204, 0.35) 100%),
+        var(--cream);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 34px 22px 28px;
+      box-shadow:
+        0 22px 50px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(168, 142, 99, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Center paper fold crease */
+    .paper-inside::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(130, 105, 68, 0.25) 20%, rgba(130, 105, 68, 0.25) 80%, transparent);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+    }
+
+    .inside-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.4s ease 0.22s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+
+    .paper-chit.unfolded .inside-inner {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .inside-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8F7038;
+      margin-bottom: 12px;
+    }
+
+    .inside-prompt {
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .receiver-name {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 9vw, 42px);
+      font-weight: 700;
+      color: #18130C;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .inside-note-box {
+      padding: 11px 14px;
+      border: 1.5px dashed rgba(143, 112, 56, 0.45);
+      border-radius: 10px;
+      background: rgba(255, 253, 246, 0.7);
+      font-size: 14px;
+      color: #4A3E2E;
+      word-break: break-word;
+    }
+
+    /* Folded Front Cover Flap */
+    .paper-flap {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, #FCF8EE 0%, var(--cream-shade) 100%);
+      border-radius: 14px;
+      border: 1px solid rgba(168, 142, 99, 0.48);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.48),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.72s cubic-bezier(0.34, 1.15, 0.64, 1), opacity 0.35s ease 0.24s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 22px;
+      z-index: 3;
+    }
+
+    .paper-flap::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(168, 142, 99, 0.28);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F8DB8F 0%, #D9A33D 62%, #9B6E18 100%);
+      border: 2px solid rgba(255, 244, 209, 0.65);
+      box-shadow:
+        0 6px 16px rgba(122, 81, 10, 0.45),
+        inset 0 2px 4px rgba(255, 250, 230, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #362404;
+      margin-bottom: 18px;
+    }
+
+    .flap-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .flap-tap {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #8C6D37;
+    }
+
+    .paper-chit.unfolded .paper-flap {
+      transform: rotateX(168deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .peek-tip {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 9px 14px;
+      border-radius: 999px;
+    }
+
+    .reveal-btns {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tiny-link {
+      min-height: 46px;
+      padding: 10px 14px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       7. MODAL & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(6, 9, 18, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-navy-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-emoji {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 100;
+      background: #1C2542;
+      border: 1px solid var(--border-strong);
+      color: var(--gold-light);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .error-card {
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .error-card .emoji {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .error-card h2 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .error-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stars-bg" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- =====================================================================
+         VIEW 1: ORGANIZER SETUP
+         ===================================================================== -->
+    <section id="view-setup" class="fade-in hidden" aria-label="Setup Draw">
+      <header class="hero">
+        <div class="pill-badge">✨ Private • Zero-Backend</div>
+        <h1>New Year 2027 Gift Draw</h1>
+        <p>Add your family members, shuffle the virtual paper chits, and send each person their own secret link.</p>
+      </header>
+
+      <div class="card">
+        <div id="setup-error" class="error-banner hidden" role="alert">
+          <span>⚠️</span>
+          <span id="setup-error-msg"></span>
+        </div>
+
+        <form id="setup-form" novalidate>
+          <div class="field-group">
+            <div class="field-label">
+              <span>Family Members</span>
+              <span class="hint" id="member-count">5 people</span>
+            </div>
+            <div id="members-stack" class="members-stack"></div>
+            <button type="button" id="btn-add-person" class="btn btn-dashed">+ Add person</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="budget-note">
+              <span>Gift Budget or Note</span>
+              <span class="hint">(Optional)</span>
+            </label>
+            <input
+              type="text"
+              id="budget-note"
+              class="input"
+              placeholder="e.g. Budget ₹1,000 • Keep it secret!"
+              maxlength="90"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">🎲 Shuffle &amp; Seal Chits</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: SEALED CHITS DASHBOARD
+         ===================================================================== -->
+    <section id="view-dashboard" class="fade-in hidden" aria-label="Sealed Chits">
+      <header class="hero">
+        <div class="pill-badge">🔒 Sealed &amp; Ready</div>
+        <h1>Sealed Chits</h1>
+        <p>Send each person their own private link below.</p>
+      </header>
+
+      <div class="card">
+        <!-- Smart Base URL Pill (shown in preview/sandbox/local environments) -->
+        <div id="baseurl-pill-wrap" class="baseurl-pill-wrap hidden">
+          <button type="button" id="btn-toggle-baseurl" class="baseurl-pill" aria-expanded="false">
+            <span class="url-text" id="baseurl-pill-text">Links point to rj-adithyan.github.io/new-year/ — tap to edit</span>
+            <span>✏️</span>
+          </button>
+          <div id="baseurl-editor" class="baseurl-editor hidden">
+            <label for="baseurl-input">Hosted GitHub Pages URL (links update automatically):</label>
+            <input
+              type="url"
+              id="baseurl-input"
+              class="input"
+              value="https://rj-adithyan.github.io/new-year/"
+              placeholder="https://rj-adithyan.github.io/new-year/"
+            />
+          </div>
+        </div>
+
+        <div class="sealed-note">
+          <span>✉️</span>
+          <div>
+            <strong>All chits are folded &amp; private.</strong>
+            Nobody draws themselves, and everyone gives to &amp; receives from 1 person.
+          </div>
+        </div>
+
+        <div id="chits-list" class="chits-list"></div>
+
+        <div class="dashboard-actions">
+          <button type="button" id="btn-redraw" class="btn btn-secondary">🔄 Redraw</button>
+          <button type="button" id="btn-edit-names" class="btn btn-secondary">✏️ Edit Names</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: RECIPIENT 3D PAPER-CHIT REVEAL
+         ===================================================================== -->
+    <section id="view-reveal" class="fade-in hidden" aria-label="Secret Paper Chit">
+      <div class="reveal-stage">
+        <div class="pill-badge">🎆 New Year 2027 Gift Draw</div>
+
+        <div class="chit-perspective">
+          <div
+            id="paper-chit"
+            class="paper-chit"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-label="Tap to unfold your secret paper chit"
+          >
+            <!-- Inside Revealed Paper -->
+            <div class="paper-inside">
+              <div class="inside-inner">
+                <div class="inside-kicker">NEW YEAR 2027 • SECRET CHIT</div>
+                <div class="inside-prompt">You are gifting:</div>
+                <div id="receiver-name" class="receiver-name">Name</div>
+                <div id="inside-note-box" class="inside-note-box hidden"></div>
+              </div>
+            </div>
+
+            <!-- Folded Front Cover -->
+            <div class="paper-flap">
+              <div class="wax-seal" aria-hidden="true">2027</div>
+              <div id="flap-title" class="flap-title">For Name's Eyes Only</div>
+              <div class="flap-tap">Tap to unfold your chit</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="peek-tip" class="peek-tip">👀 Make sure nobody is peeking at your screen!</div>
+
+        <div class="reveal-btns">
+          <button type="button" id="btn-fold-toggle" class="btn btn-primary">📜 Unfold Chit</button>
+          <button type="button" id="btn-back-to-draw" class="btn btn-secondary hidden">← Back to draw</button>
+        </div>
+
+        <button type="button" id="btn-create-own" class="tiny-link">Create your own draw</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: CORRUPTED / INVALID LINK ERROR
+         ===================================================================== -->
+    <section id="view-error" class="fade-in hidden" aria-label="Invalid Link">
+      <div class="card error-card">
+        <div class="emoji">🧩</div>
+        <h2>This chit link looks incomplete</h2>
+        <p>Part of the link may have been cut off when copying or pasting. Ask your organizer to resend your link.</p>
+        <button type="button" id="btn-error-setup" class="btn btn-primary">Go to Setup Screen</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div id="modal-emoji" class="modal-emoji">🤫</div>
+      <h3 id="modal-title" class="modal-title">Confirm</h3>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div class="modal-btns">
+        <button type="button" id="modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="modal-confirm" class="btn btn-primary">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_GITHUB_URL = 'https://rj-adithyan.github.io/new-year/';
+      const APP_SECRET = 'NY2027-Chit-Key-94!#';
+      const MIN_MEMBERS = 3;
+      const MAX_MEMBERS = 30;
+
+      // State
+      let memberNames = ['', '', '', '', ''];
+      let currentBudgetNote = '';
+      let chits = []; // [{ giver, receiver, budgetOrNote, token, sent }]
+      let shareBaseUrl = DEFAULT_GITHUB_URL;
+      let isPreviewEnv = false;
+      let openedFromDashboard = false;
+      let modalResolver = null;
+      let toastTimer = null;
+
+      // Views
+      const views = {
+        setup: document.getElementById('view-setup'),
+        dashboard: document.getElementById('view-dashboard'),
+        reveal: document.getElementById('view-reveal'),
+        error: document.getElementById('view-error')
+      };
+
+      // DOM elements
+      const setupForm = document.getElementById('setup-form');
+      const membersStack = document.getElementById('members-stack');
+      const memberCountEl = document.getElementById('member-count');
+      const btnAddPerson = document.getElementById('btn-add-person');
+      const budgetNoteInput = document.getElementById('budget-note');
+      const setupErrorEl = document.getElementById('setup-error');
+      const setupErrorMsg = document.getElementById('setup-error-msg');
+
+      const baseurlPillWrap = document.getElementById('baseurl-pill-wrap');
+      const btnToggleBaseurl = document.getElementById('btn-toggle-baseurl');
+      const baseurlPillText = document.getElementById('baseurl-pill-text');
+      const baseurlEditor = document.getElementById('baseurl-editor');
+      const baseurlInput = document.getElementById('baseurl-input');
+      const chitsListEl = document.getElementById('chits-list');
+      const btnRedraw = document.getElementById('btn-redraw');
+      const btnEditNames = document.getElementById('btn-edit-names');
+
+      const paperChit = document.getElementById('paper-chit');
+      const flapTitle = document.getElementById('flap-title');
+      const receiverNameEl = document.getElementById('receiver-name');
+      const insideNoteBox = document.getElementById('inside-note-box');
+      const peekTip = document.getElementById('peek-tip');
+      const btnFoldToggle = document.getElementById('btn-fold-toggle');
+      const btnBackToDraw = document.getElementById('btn-back-to-draw');
+      const btnCreateOwn = document.getElementById('btn-create-own');
+      const btnErrorSetup = document.getElementById('btn-error-setup');
+
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalEmoji = document.getElementById('modal-emoji');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDesc = document.getElementById('modal-desc');
+      const modalCancel = document.getElementById('modal-cancel');
+      const modalConfirm = document.getElementById('modal-confirm');
+      const toastEl = document.getElementById('toast');
+
+      /* =======================================================================
+         1. STARFIELD BACKGROUND
+         ======================================================================= */
+      function initStars() {
+        const container = document.getElementById('stars-bg');
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 42; i++) {
+          const s = document.createElement('div');
+          s.className = 'star';
+          const size = (Math.random() * 2 + 1).toFixed(1);
+          s.style.width = size + 'px';
+          s.style.height = size + 'px';
+          s.style.left = (Math.random() * 100).toFixed(2) + '%';
+          s.style.top = (Math.random() * 100).toFixed(2) + '%';
+          s.style.setProperty('--dur', (Math.random() * 3.5 + 2.5).toFixed(2) + 's');
+          s.style.setProperty('--delay', (Math.random() * 4).toFixed(2) + 's');
+          frag.appendChild(s);
+        }
+        container.appendChild(frag);
+      }
+
+      /* =======================================================================
+         2. SMART BASE URL DETECTION
+         ======================================================================= */
+      function detectBaseUrl() {
+        const href = String(window.location.href || '');
+        const host = String(window.location.hostname || '').toLowerCase();
+        const proto = String(window.location.protocol || '').toLowerCase();
+
+        isPreviewEnv =
+          !host ||
+          host.includes('googleusercontent.com') ||
+          proto === 'about:' ||
+          proto === 'blob:' ||
+          proto === 'file:' ||
+          href.startsWith('about:') ||
+          href.startsWith('blob:') ||
+          href.startsWith('file:');
+
+        if (isPreviewEnv) {
+          shareBaseUrl = DEFAULT_GITHUB_URL;
+          baseurlInput.value = shareBaseUrl;
+          updateBaseUrlPillText();
+          baseurlPillWrap.classList.remove('hidden');
+        } else {
+          shareBaseUrl = window.location.origin + window.location.pathname;
+          baseurlPillWrap.classList.add('hidden');
+        }
+      }
+
+      function normalizeBaseUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return DEFAULT_GITHUB_URL;
+        const clean = trimmed.split('#')[0].split('?')[0];
+        return /^https?:\/\//i.test(clean) ? clean : 'https://' + clean;
+      }
+
+      function updateBaseUrlPillText() {
+        const display = shareBaseUrl.replace(/^https?:\/\//i, '');
+        baseurlPillText.textContent = `Links point to ${display} — tap to edit`;
+      }
+
+      btnToggleBaseurl.addEventListener('click', () => {
+        const isOpen = !baseurlEditor.classList.contains('hidden');
+        baseurlEditor.classList.toggle('hidden', isOpen);
+        btnToggleBaseurl.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) baseurlInput.focus();
+      });
+
+      baseurlInput.addEventListener('input', () => {
+        shareBaseUrl = normalizeBaseUrl(baseurlInput.value);
+        updateBaseUrlPillText();
+        if (chits.length > 0) renderDashboard();
+      });
+
+      /* =======================================================================
+         3. STRICT URL-SAFE BASE64 + XOR + 4-BYTE RANDOM SALT
+         ======================================================================= */
+      function bytesToUrlSafeBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+      }
+
+      function urlSafeBase64ToBytes(str) {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function buildKey(salt) {
+        const secretBytes = new TextEncoder().encode(APP_SECRET);
+        const key = new Uint8Array(salt.length + secretBytes.length);
+        key.set(salt, 0);
+        key.set(secretBytes, salt.length);
+        return key;
+      }
+
+      function encodePayload(payload) {
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+        const salt = new Uint8Array(4);
+        crypto.getRandomValues(salt);
+
+        const key = buildKey(salt);
+        const out = new Uint8Array(4 + jsonBytes.length);
+        out.set(salt, 0);
+
+        for (let i = 0; i < jsonBytes.length; i++) {
+          out[4 + i] = jsonBytes[i] ^ key[i % key.length] ^ ((i * 31) & 0xff);
+        }
+        return bytesToUrlSafeBase64(out);
+      }
+
+      function decodePayload(token) {
+        const raw = urlSafeBase64ToBytes(token);
+        if (raw.length < 6) throw new Error('Too short');
+
+        const salt = raw.slice(0, 4);
+        const cipher = raw.slice(4);
+        const key = buildKey(salt);
+        const plain = new Uint8Array(cipher.length);
+
+        for (let i = 0; i < cipher.length; i++) {
+          plain[i] = cipher[i] ^ key[i % key.length] ^ ((i * 31) & 0xff);
+        }
+
+        const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plain));
+        if (!data || typeof data.g !== 'string' || typeof data.r !== 'string' || !data.g.trim() || !data.r.trim()) {
+          throw new Error('Invalid fields');
+        }
+        return {
+          g: data.g.trim(),
+          r: data.r.trim(),
+          b: typeof data.b === 'string' ? data.b.trim() : ''
+        };
+      }
+
+      /* =======================================================================
+         4. CRYPTO-RANDOM DERANGEMENT (FISHER-YATES REJECTION SAMPLING)
+         ======================================================================= */
+      function secureRandomInt(maxExclusive) {
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        const buf = new Uint32Array(1);
+        let val;
+        do {
+          crypto.getRandomValues(buf);
+          val = buf[0];
+        } while (val >= limit);
+        return val % maxExclusive;
+      }
+
+      function generateDerangement(names) {
+        const n = names.length;
+        const result = names.slice();
+        let ok = false;
+
+        while (!ok) {
+          for (let i = n - 1; i > 0; i--) {
+            const j = secureRandomInt(i + 1);
+            const tmp = result[i];
+            result[i] = result[j];
+            result[j] = tmp;
+          }
+          ok = true;
+          for (let i = 0; i < n; i++) {
+            if (result[i] === names[i]) {
+              ok = false;
+              break;
+            }
+          }
+        }
+        return result;
+      }
+
+      /* =======================================================================
+         5. TOAST, MODAL & CLIPBOARD HELPERS
+         ======================================================================= */
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2100);
+      }
+
+      function confirmAction({ emoji = '🤫', title, desc, confirmLabel = 'Continue' }) {
+        return new Promise((resolve) => {
+          modalEmoji.textContent = emoji;
+          modalTitle.textContent = title;
+          modalDesc.textContent = desc;
+          modalConfirm.textContent = confirmLabel;
+          modalBackdrop.classList.remove('hidden');
+          modalResolver = resolve;
+          modalConfirm.focus();
+        });
+      }
+
+      function closeModal(result) {
+        modalBackdrop.classList.add('hidden');
+        if (modalResolver) {
+          const fn = modalResolver;
+          modalResolver = null;
+          fn(result);
+        }
+      }
+
+      modalCancel.addEventListener('click', () => closeModal(false));
+      modalConfirm.addEventListener('click', () => closeModal(true));
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modalBackdrop.classList.contains('hidden')) {
+          closeModal(false);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            return fallbackCopy(text);
+          }
+        }
+        return fallbackCopy(text);
+      }
+
+      /* =======================================================================
+         6. LIGHTWEIGHT GOLDEN CONFETTI
+         ======================================================================= */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const ctx = confettiCanvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function burstConfetti() {
+        const colors = ['#E6B85C', '#F7D894', '#FAF5E8', '#D49B2A', '#FFFFFF'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.42;
+
+        for (let i = 0; i < 55; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6 + 2.2;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3,
+            w: Math.random() * 6 + 4,
+            h: Math.random() * 4 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            alpha: 1
+          });
+        }
+        if (!rafId) animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.alpha -= 0.013;
+
+          if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animateConfetti);
+        } else {
+          rafId = null;
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      /* =======================================================================
+         7. VIEW ROUTING (#chit=... AND ?chit=... FALLBACK)
+         ======================================================================= */
+      function showView(name) {
+        Object.keys(views).forEach((k) => {
+          views[k].classList.toggle('hidden', k !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function extractTokenFromUrl() {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#chit=')) {
+          return hash.slice(6).trim();
+        }
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('chit')) {
+          return (params.get('chit') || '').trim();
+        }
+        return null;
+      }
+
+      function routeFromUrl() {
+        const token = extractTokenFromUrl();
+        if (token !== null) {
+          openedFromDashboard = false;
+          try {
+            const data = decodePayload(token);
+            renderReveal(data, false);
+            showView('reveal');
+          } catch (_) {
+            showView('error');
+          }
+        } else if (chits.length > 0) {
+          showView('dashboard');
+        } else {
+          showView('setup');
+        }
+      }
+
+      window.addEventListener('hashchange', routeFromUrl);
+
+      /* =======================================================================
+         8. SETUP VIEW LOGIC
+         ======================================================================= */
+      function showSetupError(msg) {
+        setupErrorMsg.textContent = msg;
+        setupErrorEl.classList.remove('hidden');
+      }
+
+      function hideSetupError() {
+        setupErrorEl.classList.add('hidden');
+      }
+
+      function renderMemberInputs() {
+        membersStack.innerHTML = '';
+        memberNames.forEach((val, idx) => {
+          const row = document.createElement('div');
+          row.className = 'member-row';
+
+          const num = document.createElement('div');
+          num.className = 'member-num';
+          num.textContent = idx + 1;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'input';
+          input.placeholder = `Person ${idx + 1}`;
+          input.value = val;
+          input.maxLength = 40;
+          input.autocomplete = 'off';
+          input.setAttribute('aria-label', `Person ${idx + 1} name`);
+          input.addEventListener('input', (e) => {
+            memberNames[idx] = e.target.value;
+            input.classList.remove('is-error');
+            hideSetupError();
+          });
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn-remove';
+          rm.innerHTML = '&times;';
+          rm.disabled = memberNames.length <= MIN_MEMBERS;
+          rm.setAttribute('aria-label', `Remove person ${idx + 1}`);
+          rm.addEventListener('click', () => {
+            if (memberNames.length > MIN_MEMBERS) {
+              memberNames.splice(idx, 1);
+              renderMemberInputs();
+              hideSetupError();
+            }
+          });
+
+          row.appendChild(num);
+          row.appendChild(input);
+          row.appendChild(rm);
+          membersStack.appendChild(row);
+        });
+
+        memberCountEl.textContent = `${memberNames.length} people`;
+        btnAddPerson.disabled = memberNames.length >= MAX_MEMBERS;
+      }
+
+      btnAddPerson.addEventListener('click', () => {
+        if (memberNames.length < MAX_MEMBERS) {
+          memberNames.push('');
+          renderMemberInputs();
+          const allInputs = membersStack.querySelectorAll('input');
+          if (allInputs.length) allInputs[allInputs.length - 1].focus();
+        }
+      });
+
+      function createDraw(cleanedNames, budgetOrNote) {
+        const receivers = generateDerangement(cleanedNames);
+        chits = cleanedNames.map((giver, i) => {
+          const receiver = receivers[i];
+          const token = encodePayload({ g: giver, r: receiver, b: budgetOrNote });
+          return {
+            giver,
+            receiver,
+            budgetOrNote,
+            token,
+            sent: false
+          };
+        });
+        renderDashboard();
+        showView('dashboard');
+      }
+
+      setupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideSetupError();
+
+        const inputs = membersStack.querySelectorAll('input');
+        const cleaned = [];
+        const seen = new Set();
+        let bad = false;
+
+        inputs.forEach((inp, idx) => {
+          inp.classList.remove('is-error');
+          const v = inp.value.trim();
+          if (!v) {
+            inp.classList.add('is-error');
+            if (!bad) {
+              showSetupError(`Please enter a name for Person ${idx + 1}.`);
+              bad = true;
+            }
+            return;
+          }
+          const lower = v.toLowerCase();
+          if (seen.has(lower)) {
+            inp.classList.add('is-error');
+            if (!bad) {
+              showSetupError(`Duplicate name "${v}" — every person needs a unique name.`);
+              bad = true;
+            }
+            return;
+          }
+          seen.add(lower);
+          cleaned.push(v);
+        });
+
+        if (bad) return;
+        if (cleaned.length < MIN_MEMBERS) {
+          showSetupError(`Please enter at least ${MIN_MEMBERS} unique names.`);
+          return;
+        }
+
+        currentBudgetNote = budgetNoteInput.value.trim();
+        createDraw(cleaned, currentBudgetNote);
+      });
+
+      /* =======================================================================
+         9. SEALED CHITS DASHBOARD & FIXED SEND LINKS
+         ======================================================================= */
+      function buildChitUrl(token) {
+        return `${shareBaseUrl}#chit=${token}`;
+      }
+
+      function buildShareMessage(giver, url) {
+        return `Happy New Year 2027! 🎆\n\nHey ${giver}, here is your secret gift chit (don't share this link!):\n\n${url}`;
+      }
+
+      function renderDashboard() {
+        chitsListEl.innerHTML = '';
+        const supportsNativeShare = typeof navigator.share === 'function';
+
+        chits.forEach((item) => {
+          const url = buildChitUrl(item.token);
+          const msg = buildShareMessage(item.giver, url);
+
+          const card = document.createElement('div');
+          card.className = `chit-row-card${item.sent ? ' is-sent' : ''}`;
+
+          // Header row: Avatar + Name + Toggleable Sent Pill
+          const head = document.createElement('div');
+          head.className = 'chit-row-head';
+
+          const info = document.createElement('div');
+          info.className = 'person-info';
+
+          const avatar = document.createElement('div');
+          avatar.className = 'avatar';
+          avatar.textContent = item.giver.charAt(0).toUpperCase();
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'person-name';
+          nameEl.textContent = item.giver;
+
+          info.appendChild(avatar);
+          info.appendChild(nameEl);
+
+          const sentBtn = document.createElement('button');
+          sentBtn.type = 'button';
+          sentBtn.className = `sent-toggle${item.sent ? ' sent' : ''}`;
+          sentBtn.textContent = item.sent ? 'Sent ✓' : 'Not sent';
+          sentBtn.setAttribute('aria-pressed', String(item.sent));
+          sentBtn.addEventListener('click', () => {
+            item.sent = !item.sent;
+            updateSentUI();
+          });
+
+          function updateSentUI() {
+            sentBtn.textContent = item.sent ? 'Sent ✓' : 'Not sent';
+            sentBtn.classList.toggle('sent', item.sent);
+            sentBtn.setAttribute('aria-pressed', String(item.sent));
+            card.classList.toggle('is-sent', item.sent);
+          }
+
+          function markSent() {
+            item.sent = true;
+            updateSentUI();
+          }
+
+          head.appendChild(info);
+          head.appendChild(sentBtn);
+
+          // Action buttons grid
+          const actions = document.createElement('div');
+          actions.className = 'action-grid';
+
+          // 1. WhatsApp — Real <a> tag with api.whatsapp.com/send
+          const waLink = document.createElement('a');
+          waLink.className = 'btn btn-action btn-whatsapp';
+          waLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.textContent = '💬 WhatsApp';
+          waLink.addEventListener('click', () => {
+            markSent();
+          });
+
+          // 2. Copy Link
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn btn-action btn-copy';
+          copyBtn.textContent = '🔗 Copy Link';
+          copyBtn.addEventListener('click', async () => {
+            const ok = await copyText(url);
+            markSent();
+            copyBtn.textContent = 'Copied ✓';
+            showToast(ok ? `Copied ${item.giver}'s secret link` : 'Link ready to share');
+            setTimeout(() => {
+              copyBtn.textContent = '🔗 Copy Link';
+            }, 1800);
+          });
+
+          actions.appendChild(waLink);
+          actions.appendChild(copyBtn);
+
+          // 3. Native Mobile Share (only when navigator.share is supported)
+          if (supportsNativeShare) {
+            const shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.className = 'btn btn-action btn-share';
+            shareBtn.textContent = '📤 Share';
+            shareBtn.addEventListener('click', async () => {
+              try {
+                await navigator.share({
+                  title: 'New Year 2027 Gift Draw',
+                  text: msg,
+                  url: url
+                });
+                markSent();
+              } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                  await copyText(url);
+                  markSent();
+                  showToast(`Copied ${item.giver}'s link`);
+                }
+              }
+            });
+            actions.appendChild(shareBtn);
+          }
+
+          // 4. Open Mine — renders directly inside app after confirmation
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = `btn btn-action btn-open-mine${supportsNativeShare ? '' : ' span-2'}`;
+          openBtn.textContent = '🎁 Open Mine';
+          openBtn.addEventListener('click', async () => {
+            const ok = await confirmAction({
+              emoji: '🤫',
+              title: `Only open if you are ${item.giver}!`,
+              desc: `Make sure you don't accidentally peek at someone else's secret chit.`,
+              confirmLabel: `Yes, I'm ${item.giver}`
+            });
+            if (ok) {
+              openedFromDashboard = true;
+              renderReveal({ g: item.giver, r: item.receiver, b: item.budgetOrNote }, true);
+              showView('reveal');
+            }
+          });
+
+          actions.appendChild(openBtn);
+          card.appendChild(head);
+          card.appendChild(actions);
+          chitsListEl.appendChild(card);
+        });
+      }
+
+      btnRedraw.addEventListener('click', async () => {
+        const ok = await confirmAction({
+          emoji: '🔄',
+          title: 'Redraw all chits?',
+          desc: 'This will reshuffle everyone and create brand-new secret links. Any old links you already sent will no longer match.',
+          confirmLabel: 'Redraw Now'
+        });
+        if (ok) {
+          const names = chits.map((c) => c.giver);
+          createDraw(names, currentBudgetNote);
+          showToast('Shuffled a fresh draw!');
+        }
+      });
+
+      btnEditNames.addEventListener('click', async () => {
+        const ok = await confirmAction({
+          emoji: '✏️',
+          title: 'Edit family members?',
+          desc: 'Going back to setup will clear the current sealed links.',
+          confirmLabel: 'Edit Names'
+        });
+        if (ok) {
+          chits = [];
+          showView('setup');
+        }
+      });
+
+      /* =======================================================================
+         10. RECIPIENT 3D PAPER-CHIT REVEAL LOGIC
+         ======================================================================= */
+      function renderReveal(data, fromDashboard) {
+        paperChit.classList.remove('unfolded');
+        paperChit.setAttribute('aria-expanded', 'false');
+        btnFoldToggle.textContent = '📜 Unfold Chit';
+        peekTip.classList.remove('hidden');
+
+        flapTitle.textContent = `For ${data.g}'s Eyes Only`;
+        receiverNameEl.textContent = data.r;
+
+        if (data.b) {
+          insideNoteBox.textContent = data.b;
+          insideNoteBox.classList.remove('hidden');
+        } else {
+          insideNoteBox.classList.add('hidden');
+        }
+
+        btnBackToDraw.classList.toggle('hidden', !fromDashboard);
+        btnCreateOwn.classList.toggle('hidden', fromDashboard);
+      }
+
+      function toggleFold() {
+        const isUnfolded = paperChit.classList.toggle('unfolded');
+        paperChit.setAttribute('aria-expanded', String(isUnfolded));
+
+        if (isUnfolded) {
+          btnFoldToggle.textContent = '🔒 Fold Back & Hide';
+          peekTip.classList.add('hidden');
+          burstConfetti();
+        } else {
+          btnFoldToggle.textContent = '📜 Unfold Chit';
+          peekTip.classList.remove('hidden');
+        }
+      }
+
+      paperChit.addEventListener('click', toggleFold);
+      paperChit.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFold();
+        }
+      });
+      btnFoldToggle.addEventListener('click', toggleFold);
+
+      btnBackToDraw.addEventListener('click', () => {
+        paperChit.classList.remove('unfolded');
+        showView('dashboard');
+      });
+
+      btnCreateOwn.addEventListener('click', async () => {
+        const ok = await confirmAction({
+          emoji: '✨',
+          title: 'Create your own draw?',
+          desc: 'This will close your secret chit and open the setup screen.',
+          confirmLabel: 'Go to Setup'
+        });
+        if (ok) {
+          chits = [];
+          try {
+            history.replaceState(null, '', window.location.pathname);
+          } catch (_) {}
+          showView('setup');
+        }
+      });
+
+      btnErrorSetup.addEventListener('click', () => {
+        chits = [];
+        try {
+          history.replaceState(null, '', window.location.pathname);
+        } catch (_) {}
+        showView('setup');
+      });
+
+      /* =======================================================================
+         11. BOOT
+         ======================================================================= */
+      initStars();
+      detectBaseUrl();
+      renderMemberInputs();
+      routeFromUrl();
+    })();
+  </script>
+</body>
+</html>
